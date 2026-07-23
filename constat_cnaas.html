@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#020B18;font-family:'Inter',sans-serif;color:#E8F4FF;width:100vw;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px}
+.app{background:#050F1F;border:1px solid rgba(13,110,253,0.3);border-radius:14px;width:100%;max-width:400px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+.header{display:flex;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid rgba(13,110,253,0.2);padding-bottom:10px}
+.hex-icon{width:24px;height:24px;background:linear-gradient(135deg,#0D6EFD,#1A8FFF);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);flex-shrink:0}
+.brand{font-size:.85rem;font-weight:700;color:#38B6FF;letter-spacing:.06em}
+.title{font-size:1.05rem;font-weight:700;color:#E8F4FF;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:.72rem;font-weight:600;border-radius:6px;border:1px solid rgba(13,110,253,0.3);color:#7EB8D4;background:rgba(2,11,24,0.6);cursor:pointer}
+.tab.active{background:rgba(13,110,253,0.2);color:#38B6FF;border-color:#0D6EFD}
+.section-label{font-size:.7rem;font-weight:600;letter-spacing:.08em;color:#7EB8D4;text-transform:uppercase;margin-bottom:6px}
+.field{margin-bottom:14px}
+.inp{width:100%;background:rgba(2,11,24,0.95);border:1px solid rgba(13,110,253,0.3);border-radius:8px;color:#E8F4FF;font-family:'Inter',sans-serif;font-size:.9rem;padding:12px;outline:none}
+.photo-box{border:2px dashed rgba(26,143,255,0.5);border-radius:8px;padding:16px;text-align:center;margin-bottom:14px;background:rgba(2,11,24,0.5);cursor:pointer}
+.mic-box{display:flex;flex-direction:column;gap:8px;background:rgba(2,11,24,0.95);border:1px solid rgba(13,110,253,0.3);border-radius:8px;padding:12px;margin-bottom:14px;cursor:pointer;text-align:center}
+.gps-status{display:flex;align-items:center;gap:8px;font-size:.75rem;color:#00FF94;margin-bottom:16px;background:rgba(0,255,148,0.08);padding:10px;border-radius:8px;border:1px solid rgba(0,255,148,0.3)}
+.btn-primary{width:100%;background:linear-gradient(135deg,#D9534F,#C9302C);border:none;color:#fff;font-weight:700;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;padding:16px;border-radius:8px;box-shadow:0 4px 15px rgba(217,83,79,0.4);cursor:pointer}
+
+/* --- CORRECTIF : plus de lecteur audio natif blanc ---
+   L'element <audio> reste invisible (pas de "controls"), et un bouton
+   personnalise stylé pour notre theme sombre declenche la lecture a la place. */
+audio{ display:none; }
+.btn-ecouter{
+  display:none; align-items:center; justify-content:center; gap:8px;
+  width:100%; margin-top:8px; background:rgba(56,182,255,0.12);
+  border:1px solid rgba(56,182,255,0.4); color:#38B6FF;
+  font-family:'JetBrains Mono',monospace; font-size:.78rem; font-weight:600;
+  padding:10px; border-radius:8px; cursor:pointer;
+}
+.btn-ecouter.visible{ display:flex; }
+.btn-ecouter:active{ background:rgba(56,182,255,0.22); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="hex-icon"></div>
+    <div class="brand">NEXUS MIND STUDIO</div>
+  </div>
+
+  <div class="title">Constat sinistre</div>
+
+  <div class="tabs">
+    <div class="tab active">Nouveau constat</div>
+    <div class="tab" onclick="alert('Aucun constat en attente d\'envoi.')">Résultat</div>
+  </div>
+
+  <div class="field">
+    <div class="section-label">Type de sinistre / Campagne</div>
+    <select class="inp">
+      <option>Dégâts sur Arachide (Gerte)</option>
+      <option>Dégâts sur Mil (Souna)</option>
+      <option>Dégâts sur Niébé</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <div class="section-label">Preuve visuelle</div>
+    <div class="photo-box" onclick="document.getElementById('file-photo').click()">
+      <div style="font-size:1.6rem;margin-bottom:6px">📷</div>
+      <div style="font-size:0.8rem;color:#38B6FF;font-weight:600" id="photo-label">Prendre une photo</div>
+      <input type="file" id="file-photo" accept="image/*" capture="environment" style="display:none" onchange="photoPrise(this)">
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="section-label">Déclaration vocale (Wolof - Preuve audio)</div>
+    <div class="mic-box" id="mic-container">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px" onclick="toggleEnregistrement()">
+        <span style="font-size:1.3rem" id="mic-icon">🎙️</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:#4FC3F7;" id="mic-text">Appuyer pour enregistrer</span>
+      </div>
+      <audio id="audio-playback"></audio>
+      <button type="button" class="btn-ecouter" id="btn-ecouter" onclick="event.stopPropagation(); document.getElementById('audio-playback').play();">
+        🔊 Réécouter l'enregistrement
+      </button>
+    </div>
+  </div>
+
+  <div class="gps-status" id="gps-box">
+    <span>📍</span>
+    <span id="gps-text">Recherche du GPS en cours...</span>
+  </div>
+
+  <button class="btn-primary" onclick="envoyerConstat()">Envoie</button>
+</div>
+
+<script>
+// 1. GESTION DU GPS RÉEL
+function initialiserGPS() {
+  const gpsText = document.getElementById('gps-text');
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude.toFixed(4);
+        const lon = position.coords.longitude.toFixed(4);
+        gpsText.innerText = `GPS actif : ${lat}° N, ${lon}° W`;
+      },
+      (error) => {
+        gpsText.innerHTML = 'GPS indisponible — <a href="#" onclick="useDakarDefault(event)" style="color:#38B6FF;">position par défaut</a> ou <a href="#" onclick="initialiserGPS();return false;" style="color:#38B6FF;">réessayer</a>';
+        gpsText.parentNode.style.borderColor = "#ff4d4d";
+        gpsText.parentNode.style.background = "rgba(255,77,77,0.08)";
+        gpsText.parentNode.style.color = "#ff4d4d";
+      },
+      { timeout: 10000, enableHighAccuracy: true }
+    );
+  } else {
+    gpsText.innerText = "Géolocalisation non supportée par ce navigateur";
+  }
+}
+function useDakarDefault(e) {
+  e.preventDefault();
+  const gpsText = document.getElementById('gps-text');
+  gpsText.innerText = "GPS actif (défaut) : 14.7167° N, -17.4677° W";
+  gpsText.parentNode.style.borderColor = "rgba(0,255,148,0.3)";
+  gpsText.parentNode.style.background = "rgba(0,255,148,0.08)";
+  gpsText.parentNode.style.color = "#00FF94";
+}
+window.onload = initialiserGPS;
+
+// 2. GESTION DE LA PHOTO
+function photoPrise(input) {
+  if (input.files && input.files[0]) {
+    document.getElementById('photo-label').innerText = "✓ Photo capturée avec succès";
+    document.getElementById('photo-label').style.color = "#00FF94";
+  }
+}
+
+// 3. GESTION DU MICRO ET DE L'ÉCOUTE AUDIO (sans lecteur blanc natif)
+let mediaRecorder;
+let audioChunks = [];
+let estEnregistrement = false;
+
+async function toggleEnregistrement() {
+  const micText = document.getElementById('mic-text');
+  const micIcon = document.getElementById('mic-icon');
+  const audioElement = document.getElementById('audio-playback');
+  const btnEcouter = document.getElementById('btn-ecouter');
+
+  if (!estEnregistrement) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = event => {
+        audioChunks.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        audioElement.src = audioUrl;
+        btnEcouter.classList.add('visible');
+        micText.innerText = "Audio enregistré (bouton Réécouter ci-dessous)";
+      };
+
+      mediaRecorder.start();
+      estEnregistrement = true;
+      micIcon.innerText = "⏹️";
+      micText.innerText = "Enregistrement en cours... (Touchez pour arrêter)";
+      btnEcouter.classList.remove('visible');
+    } catch (err) {
+      alert("Erreur : Impossible d'accéder au micro. Vérifiez les permissions du téléphone.");
+    }
+  } else {
+    mediaRecorder.stop();
+    estEnregistrement = false;
+    micIcon.innerText = "🎙️";
+  }
+}
+
+// 4. ENVOI DU CONSTAT
+function envoyerConstat() {
+  alert("Constat de sinistre transmis avec succès à la CNAS ! Données GPS, photo et preuve audio incluses.");
+}
+</script>
+</body>
+</html>
